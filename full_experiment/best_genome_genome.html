@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Genome Card</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #08080d;
+    --surface: #101018;
+    --surface-2: #181824;
+    --surface-3: #20202e;
+    --border: #2a2a3a;
+    --border-light: #3a3a4e;
+    --text: #e4e4ef;
+    --text-mid: #a0a0b8;
+    --text-dim: #6a6a82;
+    --accent: #00ffa3;
+    --accent-soft: #00ffa320;
+    --accent-mid: #00ffa360;
+    --cognitive: #00b4d8;
+    --social: #ff6b9d;
+    --communicative: #ffd166;
+    --regulatory: #c77dff;
+    --strand-a: #00ffa3;
+    --strand-b: #ff6b9d;
+    --tooltip-bg: #1e1e2e;
+    --help-bg: #0d1117;
+    --help-border: #1a3a2a;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+  }
+
+  /* ── GUIDE PANEL ─────────────────────── */
+  .guide-toggle {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    z-index: 100;
+    box-shadow: 0 4px 20px #00ffa340;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .guide-toggle:hover { transform: scale(1.1); box-shadow: 0 4px 30px #00ffa360; }
+
+  .guide-panel {
+    position: fixed;
+    bottom: 84px;
+    right: 24px;
+    width: 380px;
+    max-height: 70vh;
+    background: var(--help-bg);
+    border: 1px solid var(--help-border);
+    border-radius: 16px;
+    padding: 24px;
+    z-index: 99;
+    overflow-y: auto;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+    display: none;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .guide-panel.open { display: block; }
+
+  .guide-panel h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .guide-panel h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 16px 0 6px;
+  }
+
+  .guide-panel p {
+    color: var(--text-mid);
+    margin-bottom: 10px;
+  }
+
+  .guide-panel .analogy {
+    background: var(--surface-2);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    margin: 10px 0;
+    font-size: 13px;
+    color: var(--text-mid);
+  }
+
+  .guide-panel .analogy strong { color: var(--accent); }
+
+  /* ── TOOLTIPS ────────────────────────── */
+  .has-tip {
+    position: relative;
+    cursor: help;
+    border-bottom: 1px dotted var(--text-dim);
+  }
+
+  .tip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 280px;
+    padding: 12px 16px;
+    background: var(--tooltip-bg);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-mid);
+    z-index: 50;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    pointer-events: none;
+    font-family: 'Outfit', sans-serif;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .tip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--border-light);
+  }
+
+  .has-tip:hover .tip { display: block; }
+
+  .tip-highlight { color: var(--accent); font-weight: 500; }
+
+  /* ── SECTION INTRO CARDS ─────────────── */
+  .section-explainer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 20px;
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.6;
+  }
+  .section-explainer strong { color: var(--text); }
+
+  /* ── HEADER ─────────────────────────── */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .agent-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--accent), #00b4d8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .generation-tag {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .lineage {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+  .lineage span { color: var(--accent); }
+
+  /* ── PHENOTYPE GRID ─────────────────── */
+  .section-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .phenotype-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 48px;
+  }
+
+  .trait-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+    cursor: help;
+    transition: border-color 0.3s, transform 0.2s;
+  }
+
+  .trait-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .trait-name {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .trait-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .trait-bar {
+    margin-top: 8px;
+    height: 4px;
+    background: var(--surface-2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .trait-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .trait-tip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 240px;
+    padding: 10px 14px;
+    background: var(--tooltip-bg);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-mid);
+    z-index: 50;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    text-align: left;
+  }
+  .trait-tip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--border-light);
+  }
+  .trait-card:hover .trait-tip { display: block; }
+
+  /* ── CHROMOSOME VIEW ────────────────── */
+  .chromosome-section { margin-bottom: 48px; }
+
+  .chromosome-group { margin-bottom: 24px; }
+
+  .chromosome-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .chromosome-label .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .gene-row {
+    display: flex;
+    align-items: center;
+    padding: 7px 8px;
+    border-bottom: 1px solid #ffffff06;
+    gap: 12px;
+    border-radius: 6px;
+    cursor: help;
+    position: relative;
+    transition: background 0.2s;
+  }
+
+  .gene-row:hover { background: #ffffff08; }
+
+  .gene-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    width: 200px;
+    flex-shrink: 0;
+    transition: color 0.2s;
+  }
+
+  .gene-row:hover .gene-name { color: var(--text-mid); }
+
+  .gene-viz {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    height: 24px;
+    position: relative;
+  }
+
+  .gene-midline {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .allele-bar {
+    height: 8px;
+    border-radius: 4px;
+    position: absolute;
+    transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .allele-a { background: var(--strand-a); opacity: 0.8; top: 4px; }
+  .allele-b { background: var(--strand-b); opacity: 0.45; top: 12px; }
+
+  .gene-labels {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    position: absolute;
+    top: -1px;
+    pointer-events: none;
+  }
+
+  .gene-label-end {
+    font-size: 9px;
+    color: var(--text-dim);
+    opacity: 0.4;
+  }
+
+  .gene-values {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    width: 90px;
+    flex-shrink: 0;
+    text-align: right;
+    color: var(--text-dim);
+  }
+
+  .gene-values .val-a { color: var(--strand-a); }
+  .gene-values .val-b { color: var(--strand-b); }
+
+  /* Gene tooltips */
+  .gene-tip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 200px;
+    width: 300px;
+    padding: 10px 14px;
+    background: var(--tooltip-bg);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-mid);
+    z-index: 50;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  .gene-tip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 40px;
+    border: 6px solid transparent;
+    border-top-color: var(--border-light);
+  }
+  .gene-row:hover .gene-tip { display: block; }
+  .gene-tip .gene-tip-name { color: var(--text); font-weight: 600; margin-bottom: 4px; }
+  .gene-tip .gene-tip-scale { display: flex; justify-content: space-between; font-size: 11px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+  .gene-tip .gene-tip-low { color: var(--strand-b); }
+  .gene-tip .gene-tip-high { color: var(--strand-a); }
+
+  /* ── EPISTASIS ──────────────────────── */
+  .epistasis-section { margin-bottom: 48px; }
+
+  .epistasis-rule {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    transition: border-color 0.3s;
+    cursor: help;
+    position: relative;
+  }
+
+  .epistasis-rule:hover { border-color: var(--regulatory); }
+
+  .epistasis-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  .epistasis-desc { color: var(--text-mid); line-height: 1.5; }
+
+  /* ── LEGEND ─────────────────────────── */
+  .legend {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+
+  /* ── FOOTER ─────────────────────────── */
+  .footer {
+    text-align: center;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 700px) {
+    .phenotype-grid { grid-template-columns: repeat(2, 1fr); }
+    .gene-name { width: 130px; font-size: 10px; }
+    .agent-name { font-size: 28px; }
+    .guide-panel { width: calc(100vw - 48px); right: 24px; }
+    .gene-tip { left: 80px; width: 240px; }
+    .trait-tip { width: 200px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app"></div>
+
+<button class="guide-toggle" id="guideBtn" title="How to read this">?</button>
+<div class="guide-panel" id="guidePanel">
+  <h3>How to Read This</h3>
+
+  <h4>What is this?</h4>
+  <p>This is a <strong>genome card</strong> — a genetic profile for an AI personality. Just like human DNA encodes physical and behavioral traits, this genome encodes how an AI thinks, communicates, and relates to people.</p>
+
+  <h4>Phenotype — the personality you see</h4>
+  <p>The top cards show <strong>expressed traits</strong> — the personality that actually comes through in conversation. These emerge from combinations of genes, not from any single one. Think of it like this:</p>
+  <div class="analogy"><strong>Human analogy:</strong> Your height isn't controlled by one gene — it's the result of many genes interacting plus environment. Similarly, "creativity" here isn't one gene. It emerges from novelty-seeking + pattern-completion + comfort with ambiguity working together.</div>
+
+  <h4>Allele A and Allele B — two copies of everything</h4>
+  <p>Just like humans, this AI carries <strong>two copies</strong> of every gene — one from each parent. The <span style="color: var(--strand-a)">green bar (Allele A)</span> is usually the dominant copy that gets expressed. The <span style="color: var(--strand-b)">pink bar (Allele B)</span> is usually recessive — it's carried silently.</p>
+  <div class="analogy"><strong>Why it matters:</strong> A recessive trait can hide for generations, then suddenly appear in an offspring when both parents happen to carry it. Two confident, outgoing AI parents could have a quiet, introspective child — if both secretly carried recessive genes for low confrontation and high certainty-need.</div>
+
+  <h4>The midline — what does 50 mean?</h4>
+  <p>The vertical line at the center of each gene bar represents 50 — perfectly balanced. Bars extending right of center mean the trait leans toward the "high" label. Bars extending left lean toward "low." Neither direction is better — they're just different cognitive styles.</p>
+
+  <h4>Epistasis — when genes surprise you</h4>
+  <p>The ⚡ section shows <strong>gene interactions</strong> — cases where two genes combine to create an effect that neither would produce alone.</p>
+  <div class="analogy"><strong>Human analogy:</strong> Someone who's both highly empathetic AND highly confrontational doesn't just average out to "medium." They become something new — a Socratic questioner who challenges you precisely because they understand you. That's epistasis.</div>
+
+  <h4>Hover over anything</h4>
+  <p>Every trait, gene, and interaction has a tooltip explaining what it means. Hover to explore.</p>
+</div>
+
+<script>
+// ── TOGGLE GUIDE ──────────────────────
+document.getElementById('guideBtn').addEventListener('click', () => {
+  document.getElementById('guidePanel').classList.toggle('open');
+});
+
+// ── TRAIT DESCRIPTIONS ────────────────
+const TRAIT_TIPS = {
+  creativity: "Emerges from novelty-seeking, surprising pattern-completion, comfort with ambiguity, and abstract thinking. High creativity means the AI naturally generates unexpected connections and ideas.",
+  warmth: "Emerges from affective empathy, deep social modeling, emotional granularity, and willingness to self-disclose. High warmth means the AI connects emotionally, not just intellectually.",
+  precision: "Emerges from analytical drive, detail orientation, need for certainty, and low ambiguity tolerance. High precision means the AI is systematic, evidence-focused, and careful with claims.",
+  wit: "Emerges from humor activation, playfulness, metaphor use, and fast pace. High wit means humor surfaces naturally and the AI communicates with energy and cleverness.",
+  depth: "Emerges from abstract thinking, information density tolerance, historical/cultural references, and expansive language. High depth means the AI goes deep rather than broad.",
+  boldness: "Emerges from risk tolerance, directness in confrontation, intellectual independence, and novelty-seeking. High boldness means the AI will say the uncomfortable thing and take intellectual risks.",
+  adaptability: "Emerges from context sensitivity, fluid mode-switching, and comfort with ambiguity. High adaptability means the AI shifts its style to match the conversation naturally.",
+  intensity: "Emerges from trait amplification, information density, verbal expansiveness, and deliberate pacing. High intensity means the AI communicates with force and density."
+};
+
+// ── GENE DESCRIPTIONS ─────────────────
+const GENE_TIPS = {
+  ambiguity_response: "When facing an unclear question, does the AI explore many possibilities or quickly narrow to the most likely answer?",
+  abstraction_preference: "Does the AI think in concrete examples and specifics, or in abstract principles and frameworks?",
+  information_density: "How much information does the AI pack into its responses? Low = simple and accessible. High = dense and packed.",
+  temporal_orientation: "Does the AI reference the past (history, precedent) or lean toward the future (trends, possibilities)?",
+  novelty_seeking: "Does the AI reach for established, proven approaches or gravitate toward new and untested ideas?",
+  pattern_completion: "When finishing a thought, does the AI go with the expected conclusion or make a surprising connection?",
+  certainty_need: "How comfortable is the AI with saying 'I'm not sure'? Low = embraces uncertainty. High = wants to be confident before committing.",
+  analytical_drive: "Does the AI rely on intuition and gut feel, or does it systematically break problems into components?",
+  detail_orientation: "Does the AI zoom out to the big picture or zoom into the granular specifics?",
+  pace_preference: "Is the AI's thinking deliberate and measured, or fast and energetic?",
+  emotional_granularity: "Does the AI recognize emotions in broad strokes ('good'/'bad') or in fine detail ('wistful,' 'bittersweet,' 'quietly anxious')?",
+  social_modeling_depth: "Does the AI take your words at face value, or read between the lines to understand what you really need?",
+  empathy_mode: "Cognitive empathy = 'I understand your perspective.' Affective empathy = 'I feel what you're feeling.' Both are valid, they just work differently.",
+  confrontation_style: "When the AI disagrees, does it find a diplomatic way to say it, or does it tell you directly?",
+  authority_orientation: "Does the AI question received wisdom and established authority, or defer to expertise and hierarchy?",
+  self_reference: "Does the AI keep focus entirely on you, or does it freely share its own perspective and reactions?",
+  risk_tolerance: "Is the AI cautious and hedging, or willing to make bold claims and accept being wrong?",
+  verbal_density: "Does the AI write tight, terse sentences where every word earns its place, or flowing expansive prose?",
+  formality_gradient: "Does the AI sound like a friend texting you, or a professional writing a memo?",
+  humor_activation: "How readily does humor surface? Low = keeps things serious. High = humor comes naturally and often.",
+  metaphor_affinity: "Does the AI communicate literally and directly, or does it think in metaphors and analogies?",
+  sensory_language: "Does the AI use abstract, conceptual language or vivid, textural, 'you can almost feel it' language?",
+  cultural_time_depth: "Does the AI reference TikTok and current trends, or Seneca, Heraclitus, and deep history?",
+  playfulness: "Is the AI's tone measured and serious, or experimental and loose — willing to play with ideas?",
+  context_sensitivity: "Does the AI maintain the exact same style everywhere, or shift its approach based on the topic and context?",
+  mode_switching: "Can the AI fluidly shift between analytical mode, creative mode, and social mode — or does it stay in one gear?",
+  trait_amplification: "Are this AI's expressed traits pushed to extremes, or dampened toward the average? Think of it as the volume knob on the personality."
+};
+
+// ── GENOME DATA ───────────────────────
+// Injected by Python. Falls back to demo data.
+const GENOME_DATA = {
+  "name": "Gen1_02",
+  "generation": 1,
+  "parent_a": "Banks",
+  "parent_b": "Abyss",
+  "phenotype": {
+    "creativity": 88.8,
+    "warmth": 80.9,
+    "precision": 35.8,
+    "wit": 71.4,
+    "depth": 67.2,
+    "boldness": 85.0,
+    "adaptability": 68.3,
+    "intensity": 60.9
+  },
+  "chromosomes": {
+    "Cognitive \u2014 Exploration": {
+      "color": "var(--cognitive)",
+      "genes": {
+        "ambiguity_response": {
+          "a": 68,
+          "b": 88,
+          "low": "narrow_quickly",
+          "high": "explore_widely"
+        },
+        "novelty_seeking": {
+          "a": 94,
+          "b": 65,
+          "low": "familiar",
+          "high": "novel"
+        },
+        "pattern_completion": {
+          "a": 70,
+          "b": 75,
+          "low": "conventional",
+          "high": "surprising"
+        },
+        "risk_tolerance": {
+          "a": 82,
+          "b": 70,
+          "low": "cautious",
+          "high": "bold"
+        },
+        "certainty_need": {
+          "a": 25,
+          "b": 15,
+          "low": "comfortable_uncertain",
+          "high": "needs_certainty"
+        }
+      }
+    },
+    "Cognitive \u2014 Processing": {
+      "color": "var(--cognitive)",
+      "genes": {
+        "abstraction_preference": {
+          "a": 41,
+          "b": 92,
+          "low": "concrete",
+          "high": "abstract"
+        },
+        "analytical_drive": {
+          "a": 30,
+          "b": 66,
+          "low": "intuitive",
+          "high": "systematic"
+        },
+        "detail_orientation": {
+          "a": 25,
+          "b": 55,
+          "low": "big_picture",
+          "high": "granular"
+        },
+        "information_density": {
+          "a": 35,
+          "b": 80,
+          "low": "sparse",
+          "high": "dense"
+        },
+        "pace_preference": {
+          "a": 88,
+          "b": 20,
+          "low": "deliberate",
+          "high": "rapid"
+        }
+      }
+    },
+    "Social": {
+      "color": "var(--social)",
+      "genes": {
+        "emotional_granularity": {
+          "a": 86,
+          "b": 75,
+          "low": "coarse",
+          "high": "fine_grained"
+        },
+        "social_modeling_depth": {
+          "a": 78,
+          "b": 75,
+          "low": "shallow",
+          "high": "deep"
+        },
+        "empathy_mode": {
+          "a": 80,
+          "b": 55,
+          "low": "cognitive",
+          "high": "affective"
+        },
+        "confrontation_style": {
+          "a": 45,
+          "b": 78,
+          "low": "avoidant",
+          "high": "direct"
+        },
+        "authority_orientation": {
+          "a": 25,
+          "b": 20,
+          "low": "independent",
+          "high": "deferential"
+        },
+        "self_reference": {
+          "a": 75,
+          "b": 60,
+          "low": "reserved",
+          "high": "self_disclosing"
+        }
+      }
+    },
+    "Communicative": {
+      "color": "var(--communicative)",
+      "genes": {
+        "verbal_density": {
+          "a": 65,
+          "b": 82,
+          "low": "terse",
+          "high": "expansive"
+        },
+        "formality_gradient": {
+          "a": 15,
+          "b": 60,
+          "low": "casual",
+          "high": "formal"
+        },
+        "humor_activation": {
+          "a": 77,
+          "b": 64,
+          "low": "suppressed",
+          "high": "active"
+        },
+        "metaphor_affinity": {
+          "a": 60,
+          "b": 85,
+          "low": "literal",
+          "high": "figurative"
+        },
+        "sensory_language": {
+          "a": 70,
+          "b": 60,
+          "low": "conceptual",
+          "high": "vivid"
+        },
+        "playfulness": {
+          "a": 90,
+          "b": 45,
+          "low": "serious",
+          "high": "playful"
+        }
+      }
+    },
+    "Temporal + Cultural": {
+      "color": "var(--communicative)",
+      "genes": {
+        "temporal_orientation": {
+          "a": 79,
+          "b": 30,
+          "low": "past_anchored",
+          "high": "future_leaning"
+        },
+        "cultural_time_depth": {
+          "a": 20,
+          "b": 92,
+          "low": "contemporary",
+          "high": "historical"
+        }
+      }
+    },
+    "Regulatory": {
+      "color": "var(--regulatory)",
+      "genes": {
+        "context_sensitivity": {
+          "a": 68,
+          "b": 50,
+          "low": "consistent",
+          "high": "adaptive"
+        },
+        "mode_switching": {
+          "a": 70,
+          "b": 55,
+          "low": "rigid",
+          "high": "fluid"
+        },
+        "trait_amplification": {
+          "a": 68,
+          "b": 75,
+          "low": "dampened",
+          "high": "amplified"
+        }
+      }
+    }
+  },
+  "epistasis": [
+    "Novelty + abstraction creates genuinely surprising pattern completion",
+    "Novelty-seeking + comfort with uncertainty breeds boldness",
+    "Fine emotional awareness + vivid language increases self-disclosure"
+  ]
+};
+
+// ── RENDER ────────────────────────────
+function render(D) {
+  const app = document.getElementById('app');
+
+  function tc(v) {
+    if (v >= 75) return 'var(--accent)';
+    if (v >= 55) return 'var(--cognitive)';
+    if (v >= 40) return 'var(--communicative)';
+    return 'var(--social)';
+  }
+
+  const st = Object.entries(D.phenotype).sort((a, b) => b[1] - a[1]);
+
+  // ── Header
+  let h = `
+    <div class="header">
+      <div class="agent-name">${D.name}</div>
+      <div class="generation-tag">Generation ${D.generation}</div>
+      ${D.parent_a ? `<div class="lineage"><span>${D.parent_a}</span> × <span>${D.parent_b}</span></div>` : ''}
+    </div>
+  `;
+
+  // ── Phenotype section
+  h += `
+    <div class="section-title">
+      <span class="has-tip">Expressed Phenotype
+        <span class="tip">These are the <span class="tip-highlight">personality traits you'd actually notice</span> in conversation. They're not stored directly — they emerge from combinations of underlying genes, like how height in humans comes from many genes interacting.</span>
+      </span>
+    </div>
+    <div class="section-explainer">
+      These <strong>8 traits</strong> describe how this personality actually behaves. Each one emerges from a unique combination of the 27 underlying genes below — no single gene controls any trait. Hover over a trait card to see what genes contribute to it.
+    </div>
+    <div class="phenotype-grid">
+  `;
+
+  st.forEach(([name, val]) => {
+    const tip = TRAIT_TIPS[name] || '';
+    h += `
+      <div class="trait-card">
+        <div class="trait-name">${name}</div>
+        <div class="trait-value">${val.toFixed(0)}</div>
+        <div class="trait-bar">
+          <div class="trait-bar-fill" style="width:${val}%;background:${tc(val)}"></div>
+        </div>
+        ${tip ? `<div class="trait-tip">${tip}</div>` : ''}
+      </div>
+    `;
+  });
+
+  h += '</div>';
+
+  // ── Genome section
+  h += `
+    <div class="chromosome-section">
+      <div class="section-title">
+        <span class="has-tip">Diploid Genome
+          <span class="tip"><span class="tip-highlight">"Diploid"</span> means two copies of every gene — one from each parent. The dominant copy (Allele A, green) is expressed. The recessive copy (Allele B, pink) is hidden but can resurface in future offspring.</span>
+        </span>
+      </div>
+      <div class="section-explainer">
+        These are the <strong>27 cognitive primitives</strong> — the raw building blocks of personality. Each gene has two copies (alleles). The <span style="color:var(--strand-a)">green bar</span> shows the dominant allele, the <span style="color:var(--strand-b)">pink bar</span> shows the recessive one. The center line is 50 (neutral). Bars extend left or right from center to show which direction the gene leans. <strong>Hover any gene</strong> to learn what it controls.
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--strand-a)"></div>Allele A (dominant — expressed)</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--strand-b)"></div>Allele B (recessive — carried silently)</div>
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--border)"></div>Midpoint (50 = neutral)</div>
+      </div>
+  `;
+
+  Object.entries(D.chromosomes).forEach(([cn, chr]) => {
+    h += `<div class="chromosome-group"><div class="chromosome-label"><div class="dot" style="background:${chr.color}"></div>${cn}</div>`;
+
+    Object.entries(chr.genes).forEach(([gn, ge]) => {
+      const tip = GENE_TIPS[gn] || '';
+      const niceName = gn.replace(/_/g, ' ');
+      h += `
+        <div class="gene-row">
+          <div class="gene-name">${niceName}</div>
+          <div class="gene-viz">
+            <div class="gene-midline"></div>
+            <div class="gene-labels">
+              <span class="gene-label-end">${ge.low}</span>
+              <span class="gene-label-end">${ge.high}</span>
+            </div>
+            <div class="allele-bar allele-a" style="left:${Math.min(ge.a, 50)}%;width:${Math.abs(ge.a - 50)}%"></div>
+            <div class="allele-bar allele-b" style="left:${Math.min(ge.b, 50)}%;width:${Math.abs(ge.b - 50)}%"></div>
+          </div>
+          <div class="gene-values">
+            <span class="val-a">${ge.a}</span> / <span class="val-b">${ge.b}</span>
+          </div>
+          ${tip ? `
+            <div class="gene-tip">
+              <div class="gene-tip-name">${niceName}</div>
+              ${tip}
+              <div class="gene-tip-scale">
+                <span class="gene-tip-low">0 = ${ge.low}</span>
+                <span class="gene-tip-high">100 = ${ge.high}</span>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    });
+
+    h += '</div>';
+  });
+
+  h += '</div>';
+
+  // ── Epistasis section
+  if (D.epistasis && D.epistasis.length > 0) {
+    h += `
+      <div class="epistasis-section">
+        <div class="section-title">
+          <span class="has-tip">Active Epistasis
+            <span class="tip"><span class="tip-highlight">Epistasis</span> is when two genes interact to create an effect neither would produce alone. It's the genetic basis of "the whole is greater than the sum of its parts." These interactions are why breeding can produce genuine surprises.</span>
+          </span>
+        </div>
+        <div class="section-explainer">
+          These rules fire when specific genes cross certain thresholds simultaneously. They're what make personalities <strong>emergent</strong> rather than just a list of traits added together. Two parents without these interactions can produce an offspring that has them — and vice versa.
+        </div>
+    `;
+
+    D.epistasis.forEach(desc => {
+      h += `
+        <div class="epistasis-rule">
+          <div class="epistasis-icon">⚡</div>
+          <div class="epistasis-desc">${desc}</div>
+        </div>
+      `;
+    });
+
+    h += '</div>';
+  }
+
+  h += '<div class="footer">AI Personality Evolution Engine · genome v0.1</div>';
+
+  app.innerHTML = h;
+}
+
+render(GENOME_DATA);
+</script>
+</body>
+</html>

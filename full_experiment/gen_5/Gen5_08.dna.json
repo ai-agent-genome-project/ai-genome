@@ -1,0 +1,279 @@
+{
+  "name": "Gen5_08",
+  "generation": 5,
+  "parent_a": "Gen4_07",
+  "parent_b": "Gen4_03",
+  "loci": {
+    "ambiguity_response": {
+      "a": {
+        "value": 88,
+        "dominance": 0.6
+      },
+      "b": {
+        "value": 97.8,
+        "dominance": 0.6
+      }
+    },
+    "novelty_seeking": {
+      "a": {
+        "value": 0.2,
+        "dominance": 0.4
+      },
+      "b": {
+        "value": 1.7,
+        "dominance": 0.4
+      }
+    },
+    "pattern_completion": {
+      "a": {
+        "value": 75,
+        "dominance": 0.4
+      },
+      "b": {
+        "value": 63.0,
+        "dominance": 0.6
+      }
+    },
+    "risk_tolerance": {
+      "a": {
+        "value": 88.7,
+        "dominance": 0.4
+      },
+      "b": {
+        "value": 70,
+        "dominance": 0.6
+      }
+    },
+    "certainty_need": {
+      "a": {
+        "value": 12.9,
+        "dominance": 0.4
+      },
+      "b": {
+        "value": 15,
+        "dominance": 0.4
+      }
+    },
+    "abstraction_preference": {
+      "a": {
+        "value": 88,
+        "dominance": 0.4
+      },
+      "b": {
+        "value": 84.0,
+        "dominance": 0.6
+      }
+    },
+    "analytical_drive": {
+      "a": {
+        "value": 30,
+        "dominance": 0.4
+      },
+      "b": {
+        "value": 22.2,
+        "dominance": 0.6
+      }
+    },
+    "detail_orientation": {
+      "a": {
+        "value": 50,
+        "dominance": 0.4
+      },
+      "b": {
+        "value": 21.8,
+        "dominance": 0.6
+      }
+    },
+    "information_density": {
+      "a": {
+        "value": 35,
+        "dominance": 0.6
+      },
+      "b": {
+        "value": 61.2,
+        "dominance": 0.6
+      }
+    },
+    "pace_preference": {
+      "a": {
+        "value": 28.5,
+        "dominance": 0.6
+      },
+      "b": {
+        "value": 35,
+        "dominance": 0.4
+      }
+    },
+    "emotional_granularity": {
+      "a": {
+        "value": 80,
+        "dominance": 0.6
+      },
+      "b": {
+        "value": 75,
+        "dominance": 0.4
+      }
+    },
+    "social_modeling_depth": {
+      "a": {
+        "value": 50,
+        "dominance": 0.6
+      },
+      "b": {
+        "value": 50,
+        "dominance": 0.6
+      }
+    },
+    "empathy_mode": {
+      "a": {
+        "value": 35,
+        "dominance": 0.6
+      },
+      "b": {
+        "value": 52.9,
+        "dominance": 0.6
+      }
+    },
+    "confrontation_style": {
+      "a": {
+        "value": 78,
+        "dominance": 0.6
+      },
+      "b": {
+        "value": 81.3,
+        "dominance": 0.6
+      }
+    },
+    "authority_orientation": {
+      "a": {
+        "value": 0,
+        "dominance": 0.4
+      },
+      "b": {
+        "value": 0,
+        "dominance": 0.4
+      }
+    },
+    "self_reference": {
+      "a": {
+        "value": 55,
+        "dominance": 0.4
+      },
+      "b": {
+        "value": 80,
+        "dominance": 0.4
+      }
+    },
+    "verbal_density": {
+      "a": {
+        "value": 82,
+        "dominance": 0.6
+      },
+      "b": {
+        "value": 50.4,
+        "dominance": 0.6
+      }
+    },
+    "formality_gradient": {
+      "a": {
+        "value": 55,
+        "dominance": 0.4
+      },
+      "b": {
+        "value": 43.9,
+        "dominance": 0.6
+      }
+    },
+    "humor_activation": {
+      "a": {
+        "value": 54.7,
+        "dominance": 0.6
+      },
+      "b": {
+        "value": 87.7,
+        "dominance": 0.4
+      }
+    },
+    "metaphor_affinity": {
+      "a": {
+        "value": 90.3,
+        "dominance": 0.4
+      },
+      "b": {
+        "value": 85,
+        "dominance": 0.4
+      }
+    },
+    "sensory_language": {
+      "a": {
+        "value": 73.5,
+        "dominance": 0.6
+      },
+      "b": {
+        "value": 45.8,
+        "dominance": 0.6
+      }
+    },
+    "playfulness": {
+      "a": {
+        "value": 45,
+        "dominance": 0.4
+      },
+      "b": {
+        "value": 12,
+        "dominance": 0.6
+      }
+    },
+    "temporal_orientation": {
+      "a": {
+        "value": 73.3,
+        "dominance": 0.6
+      },
+      "b": {
+        "value": 64.4,
+        "dominance": 0.6
+      }
+    },
+    "cultural_time_depth": {
+      "a": {
+        "value": 45,
+        "dominance": 0.4
+      },
+      "b": {
+        "value": 54.5,
+        "dominance": 0.6
+      }
+    },
+    "context_sensitivity": {
+      "a": {
+        "value": 40,
+        "dominance": 0.6
+      },
+      "b": {
+        "value": 55,
+        "dominance": 0.6
+      }
+    },
+    "mode_switching": {
+      "a": {
+        "value": 49.4,
+        "dominance": 0.4
+      },
+      "b": {
+        "value": 12.2,
+        "dominance": 0.6
+      }
+    },
+    "trait_amplification": {
+      "a": {
+        "value": 55,
+        "dominance": 0.6
+      },
+      "b": {
+        "value": 48.5,
+        "dominance": 0.4
+      }
+    }
+  },
+  "epistasis_modifiers": {}
+}

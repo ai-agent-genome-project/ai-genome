@@ -1,0 +1,5 @@
+# Core engine uses only Python stdlib.
+# Optional dependencies:
+matplotlib>=3.7    # For generate_charts.py
+numpy>=1.24        # For generate_charts.py
+# anthropic>=0.25  # Uncomment for SDK backend (alternative to Claude Code CLI)

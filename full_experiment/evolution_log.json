@@ -1,0 +1,158 @@
+[
+  {
+    "generation": 1,
+    "offspring": [
+      "Gen1_02",
+      "Gen1_04",
+      "Gen1_07",
+      "Gen1_08",
+      "Gen1_06",
+      "Gen1_01",
+      "Gen1_05",
+      "Gen1_03"
+    ],
+    "fitness_scores": {
+      "Gen1_02": 84.1,
+      "Gen1_04": 81.47,
+      "Gen1_07": 80.96,
+      "Gen1_08": 78.95,
+      "Gen1_06": 77.52,
+      "Gen1_01": 75.35,
+      "Gen1_05": 68.53,
+      "Gen1_03": 65.34
+    },
+    "best": "Gen1_02",
+    "best_fitness": 84.1,
+    "diversity": 197.1
+  },
+  {
+    "generation": 2,
+    "offspring": [
+      "Gen2_06",
+      "Gen2_05",
+      "Gen2_08",
+      "Gen2_03",
+      "Gen2_02",
+      "Gen2_01",
+      "Gen2_04",
+      "Gen2_07"
+    ],
+    "fitness_scores": {
+      "Gen2_06": 82.34,
+      "Gen2_05": 80.84,
+      "Gen2_08": 80.64,
+      "Gen2_03": 80.2,
+      "Gen2_02": 79.56,
+      "Gen2_01": 77.67,
+      "Gen2_04": 77.39,
+      "Gen2_07": 73.55
+    },
+    "best": "Gen2_06",
+    "best_fitness": 82.34,
+    "diversity": 202.1
+  },
+  {
+    "generation": 3,
+    "offspring": [
+      "Gen3_05",
+      "Gen3_02",
+      "Gen3_08",
+      "Gen3_04",
+      "Gen3_07",
+      "Gen3_01",
+      "Gen3_03",
+      "Gen3_06"
+    ],
+    "fitness_scores": {
+      "Gen3_05": 81.64,
+      "Gen3_02": 80.01,
+      "Gen3_08": 79.52,
+      "Gen3_04": 78.88,
+      "Gen3_07": 78.1,
+      "Gen3_01": 77.47,
+      "Gen3_03": 74.67,
+      "Gen3_06": 69.25
+    },
+    "best": "Gen3_05",
+    "best_fitness": 81.64,
+    "diversity": 264.2
+  },
+  {
+    "generation": 4,
+    "offspring": [
+      "Gen4_03",
+      "Gen4_08",
+      "Gen4_05",
+      "Gen4_07",
+      "Gen4_01",
+      "Gen4_04",
+      "Gen4_02",
+      "Gen4_06"
+    ],
+    "fitness_scores": {
+      "Gen4_03": 78.66,
+      "Gen4_08": 77.89,
+      "Gen4_05": 77.73,
+      "Gen4_07": 77.2,
+      "Gen4_01": 75.96,
+      "Gen4_04": 75.95,
+      "Gen4_02": 75.74,
+      "Gen4_06": 67.27
+    },
+    "best": "Gen4_03",
+    "best_fitness": 78.66,
+    "diversity": 155.4
+  },
+  {
+    "generation": 5,
+    "offspring": [
+      "Gen5_06",
+      "Gen5_07",
+      "Gen5_03",
+      "Gen5_01",
+      "Gen5_04",
+      "Gen5_05",
+      "Gen5_02",
+      "Gen5_08"
+    ],
+    "fitness_scores": {
+      "Gen5_06": 79.28,
+      "Gen5_07": 78.54,
+      "Gen5_03": 77.34,
+      "Gen5_01": 76.31,
+      "Gen5_04": 76.26,
+      "Gen5_05": 76.06,
+      "Gen5_02": 75.16,
+      "Gen5_08": 70.3
+    },
+    "best": "Gen5_06",
+    "best_fitness": 79.28,
+    "diversity": 210.5
+  },
+  {
+    "generation": 6,
+    "offspring": [
+      "Gen6_01",
+      "Gen6_02",
+      "Gen6_03",
+      "Gen6_04",
+      "Gen6_07",
+      "Gen6_06",
+      "Gen6_05",
+      "Gen6_08"
+    ],
+    "fitness_scores": {
+      "Gen6_01": 76.2,
+      "Gen6_02": 74.51,
+      "Gen6_03": 72.98,
+      "Gen6_04": 69.86,
+      "Gen6_07": 68.56,
+      "Gen6_06": 68.39,
+      "Gen6_05": 68.01,
+      "Gen6_08": 64.59
+    },
+    "best": "Gen6_01",
+    "best_fitness": 76.2,
+    "diversity": 208.1
+  }
+]

@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Genome Library - DEMI-AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#08080d;--surface:#101018;--surface-2:#181824;--surface-3:#202030;
+  --border:#2a2a3a;--border-light:#3a3a4a;
+  --text:#e8e8f0;--text-dim:#7a7a90;--text-muted:#55556a;
+  --accent:#00ffa3;--accent-dim:#00ffa340;
+  --cognitive:#00b4d8;--social:#ff6b9d;--communicative:#ffd166;--regulatory:#c77dff;
+  --strand-a:#00ffa3;--strand-b:#ff6b9d;
+  --danger:#ff4444;--warning:#ffaa00;
+  --radius:12px;--radius-sm:8px;
+}
+
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+
+/* ── Layout ─────────────────────────────────────────── */
+.container{max-width:1200px;margin:0 auto;padding:0 24px}
+.hidden{display:none!important}
+
+/* ── Header ─────────────────────────────────────────── */
+.hero{text-align:center;padding:60px 24px 40px}
+.hero h1{font-family:'Space Mono',monospace;font-size:48px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--cognitive));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px}
+.hero .subtitle{color:var(--text-dim);font-size:16px;max-width:600px;margin:0 auto 24px}
+.hero .stats-bar{display:flex;gap:32px;justify-content:center;flex-wrap:wrap}
+.hero .stat{font-family:'Space Mono',monospace;font-size:13px;color:var(--text-dim)}
+.hero .stat span{color:var(--accent);font-size:20px;font-weight:700;display:block}
+
+/* ── Navigation ────────────────────────────────────── */
+.nav{display:flex;justify-content:center;gap:8px;padding:16px 24px;position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--border)}
+.nav-btn{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:8px 20px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--text-dim);cursor:pointer;transition:all .2s}
+.nav-btn:hover{border-color:var(--accent);color:var(--text)}
+.nav-btn.active{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+
+/* ── Filters ───────────────────────────────────────── */
+.filters{padding:20px 0;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.search-box{font-family:'DM Sans',sans-serif;font-size:14px;padding:8px 16px;background:var(--surface);border:1px solid var(--border);border-radius:20px;color:var(--text);width:260px;outline:none;transition:border-color .2s}
+.search-box:focus{border-color:var(--accent)}
+.search-box::placeholder{color:var(--text-muted)}
+.cat-pills{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.cat-pill{font-size:11px;padding:5px 12px;border-radius:14px;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.cat-pill:hover{border-color:var(--text-dim)}
+.cat-pill.active{background:var(--surface-2);border-color:var(--accent);color:var(--accent)}
+.sort-select{font-family:'DM Sans',sans-serif;font-size:13px;padding:6px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);outline:none;cursor:pointer}
+
+/* ── Card Grid ──────────────────────────────────────── */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;padding:20px 0 60px}
+.agent-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.agent-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,255,163,.08)}
+.agent-card .name{font-family:'Space Mono',monospace;font-size:16px;font-weight:700;margin-bottom:4px;color:var(--text)}
+.agent-card .category{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-bottom:14px}
+.agent-card .trait-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.agent-card .trait-name{font-size:11px;color:var(--text-dim);width:80px;flex-shrink:0;text-transform:capitalize}
+.agent-card .trait-bar{flex:1;height:4px;background:var(--surface-2);border-radius:2px;overflow:hidden}
+.agent-card .trait-fill{height:100%;border-radius:2px;transition:width .3s}
+.agent-card .trait-val{font-family:'Space Mono',monospace;font-size:11px;color:var(--text-dim);width:28px;text-align:right}
+.agent-card .epistasis-badge{position:absolute;top:12px;right:12px;font-family:'Space Mono',monospace;font-size:10px;padding:2px 8px;border-radius:10px;background:var(--surface-2);color:var(--text-muted)}
+.agent-card .compare-check{position:absolute;top:12px;left:12px;width:20px;height:20px;border-radius:50%;border:2px solid var(--border);background:transparent;display:none;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;font-size:12px}
+.compare-mode .agent-card .compare-check{display:flex}
+.agent-card .compare-check.selected{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+
+/* ── Detail View ────────────────────────────────────── */
+.detail-view{padding:40px 0 60px}
+.detail-header{text-align:center;margin-bottom:40px}
+.detail-header h2{font-family:'Space Mono',monospace;font-size:36px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--cognitive));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.detail-header .meta{color:var(--text-dim);font-size:14px;margin-top:8px}
+.detail-header .meta a{color:var(--accent);text-decoration:none}
+.back-btn{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:8px 20px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--text-dim);cursor:pointer;transition:all .2s;margin-bottom:24px;display:inline-block}
+.back-btn:hover{border-color:var(--accent);color:var(--text)}
+
+.section-title{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--text-dim);margin:32px 0 16px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* Phenotype grid */
+.pheno-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.trait-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.trait-card .t-name{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);margin-bottom:6px}
+.trait-card .t-val{font-family:'Space Mono',monospace;font-size:28px;font-weight:700}
+.trait-card .t-bar{margin-top:8px;height:4px;background:var(--surface-2);border-radius:2px;overflow:hidden}
+.trait-card .t-fill{height:100%;border-radius:2px}
+
+/* Chromosome view */
+.chr-section{margin-bottom:24px}
+.chr-label{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+.chr-dot{width:6px;height:6px;border-radius:50%}
+.gene-row{display:flex;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.03);gap:12px}
+.gene-name{font-family:'Space Mono',monospace;font-size:11px;color:var(--text-dim);width:200px;flex-shrink:0}
+.gene-vis{flex:1;height:24px;position:relative}
+.gene-mid{position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--border)}
+.allele-bar{height:8px;border-radius:4px;position:absolute}
+.allele-a{background:var(--strand-a);opacity:.8;top:4px}
+.allele-b{background:var(--strand-b);opacity:.5;top:12px}
+.gene-vals{font-family:'Space Mono',monospace;font-size:10px;width:90px;flex-shrink:0;text-align:right;color:var(--text-dim)}
+.gene-vals .va{color:var(--strand-a)}.gene-vals .vb{color:var(--strand-b)}
+.gene-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--text-muted);margin-top:2px}
+
+.legend{display:flex;gap:24px;margin-bottom:16px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-dim)}
+.legend-swatch{width:12px;height:12px;border-radius:3px}
+
+/* Epistasis */
+.epistasis-row{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;font-size:13px;color:var(--text-dim)}
+
+/* ── Compare View ───────────────────────────────────── */
+.compare-bar{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;justify-content:center;gap:16px;z-index:200;transform:translateY(100%);transition:transform .3s}
+.compare-bar.visible{transform:translateY(0)}
+.compare-bar .selected-agents{display:flex;gap:8px;align-items:center}
+.compare-bar .sel-chip{font-family:'Space Mono',monospace;font-size:12px;padding:4px 12px;background:var(--surface-2);border:1px solid var(--accent);border-radius:14px;color:var(--accent);display:flex;align-items:center;gap:6px}
+.compare-bar .sel-chip .x{cursor:pointer;opacity:.6}
+.compare-bar .sel-chip .x:hover{opacity:1}
+.compare-bar .go-btn{font-family:'Space Mono',monospace;font-size:12px;padding:8px 20px;background:var(--accent);color:var(--bg);border:none;border-radius:20px;cursor:pointer;font-weight:700}
+.compare-bar .go-btn:disabled{opacity:.3;cursor:not-allowed}
+
+.compare-view{padding:40px 0 60px}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.compare-col{text-align:center}
+.compare-col h3{font-family:'Space Mono',monospace;font-size:18px;margin-bottom:4px}
+.compare-col .cat{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-bottom:16px}
+.compare-traits{margin-top:24px}
+.ct-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.ct-name{font-size:12px;color:var(--text-dim);width:100px;text-align:center;flex-shrink:0;text-transform:capitalize}
+.ct-bar-l,.ct-bar-r{flex:1;height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden;position:relative}
+.ct-bar-l{direction:rtl}
+.ct-fill-l{height:100%;border-radius:4px;background:var(--strand-a)}
+.ct-fill-r{height:100%;border-radius:4px;background:var(--strand-b)}
+.ct-val{font-family:'Space Mono',monospace;font-size:11px;width:35px;flex-shrink:0}
+.ct-val-l{text-align:right;color:var(--strand-a)}
+.ct-val-r{text-align:left;color:var(--strand-b)}
+
+/* ── Compatibility Panel ────────────────────────────── */
+.compat-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-top:32px}
+.compat-title{font-family:'Space Mono',monospace;font-size:14px;color:var(--accent);margin-bottom:16px}
+.compat-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.compat-stat{text-align:center;padding:12px;background:var(--surface-2);border-radius:var(--radius-sm)}
+.compat-stat .label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:4px}
+.compat-stat .value{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--accent)}
+.offspring-title{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);margin:16px 0 12px}
+.offspring-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.03)}
+.offspring-name{font-size:12px;color:var(--text-dim);width:100px;flex-shrink:0;text-transform:capitalize}
+.offspring-range{flex:1;height:16px;position:relative;background:var(--surface-2);border-radius:4px;overflow:hidden}
+.offspring-fill{position:absolute;height:100%;background:var(--accent);opacity:.3;border-radius:4px}
+.offspring-avg{position:absolute;width:3px;height:100%;background:var(--accent);border-radius:2px}
+.offspring-vals{font-family:'Space Mono',monospace;font-size:10px;color:var(--text-dim);width:120px;flex-shrink:0;text-align:right}
+
+/* ── Stats View ─────────────────────────────────────── */
+.stats-view{padding:40px 0 60px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px}
+.stat-card h3{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);margin-bottom:16px}
+.dist-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.dist-label{font-size:11px;color:var(--text-dim);width:90px;flex-shrink:0;text-transform:capitalize}
+.dist-bar{flex:1;height:20px;background:var(--surface-2);border-radius:4px;position:relative;overflow:hidden}
+.dist-box{position:absolute;height:100%;opacity:.4;border-radius:4px}
+.dist-median{position:absolute;width:2px;height:100%;background:var(--text);border-radius:1px}
+.dist-vals{font-family:'Space Mono',monospace;font-size:10px;color:var(--text-dim);width:80px;flex-shrink:0;text-align:right}
+
+.ranking-list{list-style:none}
+.ranking-list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.03);font-size:13px}
+.ranking-list .rank{font-family:'Space Mono',monospace;font-size:11px;color:var(--text-muted);width:24px}
+.ranking-list .r-name{color:var(--text);flex:1}
+.ranking-list .r-val{font-family:'Space Mono',monospace;font-size:12px;color:var(--accent)}
+
+/* ── Match Buttons ──────────────────────────────────── */
+.match-btn{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:8px 16px;border:1px solid var(--accent);border-radius:20px;background:transparent;color:var(--accent);cursor:pointer;transition:all .2s;margin:0 4px}
+.match-btn:hover{background:var(--accent);color:var(--bg)}
+.detail-actions{display:flex;gap:8px;justify-content:center;margin:20px 0 8px}
+
+/* Match Rankings */
+.match-section{margin-top:32px}
+.match-card{display:flex;align-items:center;gap:16px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;cursor:pointer;transition:all .2s}
+.match-card:hover{border-color:var(--accent);transform:translateX(4px)}
+.match-rank{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:var(--text-muted);width:32px;flex-shrink:0;text-align:center}
+.match-info{flex:1}
+.match-name{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:var(--text)}
+.match-cat{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted)}
+.match-scores{display:flex;gap:16px;flex-shrink:0}
+.match-score{text-align:center}
+.match-score .ms-val{font-family:'Space Mono',monospace;font-size:16px;font-weight:700;color:var(--accent)}
+.match-score .ms-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted)}
+.match-tabs{display:flex;gap:4px;margin-bottom:16px}
+.match-tab{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:1px;padding:6px 14px;border:1px solid var(--border);border-radius:14px;background:transparent;color:var(--text-dim);cursor:pointer;transition:all .2s}
+.match-tab.active{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+
+/* ── Section Nav (detail view) ─────────────────────── */
+.detail-nav{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 24px;position:sticky;top:52px;z-index:50;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--border)}
+.detail-nav-btn{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:5px 14px;border:1px solid var(--border);border-radius:14px;background:transparent;color:var(--text-dim);cursor:pointer;transition:all .2s}
+.detail-nav-btn:hover{border-color:var(--accent);color:var(--text)}
+
+/* ── Chromosome Accordion ─────────────────────────── */
+.chr-accordion{display:flex;align-items:center;gap:10px;padding:10px 14px;margin:4px 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .2s}
+.chr-accordion:hover{border-color:var(--accent)}
+.chr-accordion .chr-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.chr-accordion .chr-name{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);flex:1}
+.chr-accordion .chr-count{font-size:10px;color:var(--text-muted)}
+.chr-accordion .chevron{font-size:12px;color:var(--text-muted);transition:transform .2s;flex-shrink:0}
+.chr-accordion.expanded .chevron{transform:rotate(90deg)}
+.chr-accordion.expanded{border-color:var(--accent-dim);background:var(--surface-2)}
+.chr-genes{display:none;padding:4px 0 8px}
+.chr-genes.expanded{display:block}
+.genome-toggle{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:4px 12px;border:1px solid var(--border);border-radius:12px;background:transparent;color:var(--text-muted);cursor:pointer;transition:all .2s;float:right;margin-top:-4px}
+.genome-toggle:hover{border-color:var(--accent);color:var(--text)}
+
+/* ── Distance Graph ────────────────────────────────── */
+.distance-graph{position:relative;width:100%;max-width:520px;margin:0 auto 32px;aspect-ratio:1}
+.distance-graph svg{width:100%;height:100%}
+.dg-node{cursor:pointer;transition:opacity .2s}
+.dg-node:hover{opacity:1!important}
+.dg-tooltip{position:absolute;padding:8px 12px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;color:var(--text);pointer-events:none;opacity:0;transition:opacity .15s;z-index:10;white-space:nowrap}
+.dg-tooltip.visible{opacity:1}
+.dg-legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.dg-legend-item{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px}
+.dg-legend-dot{width:8px;height:8px;border-radius:50%}
+
+/* ── Footer ─────────────────────────────────────────── */
+.footer{text-align:center;padding:40px 24px;border-top:1px solid var(--border);margin-top:40px;font-family:'Space Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:2px;text-transform:uppercase}
+
+/* ── Responsive ─────────────────────────────────────── */
+@media(max-width:768px){
+  .hero h1{font-size:28px}
+  .pheno-grid{grid-template-columns:repeat(2,1fr)}
+  .compare-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr}
+  .compat-stats{grid-template-columns:repeat(2,1fr)}
+  .gene-name{width:120px;font-size:10px}
+  .nav{gap:4px;padding:12px}
+  .nav-btn{padding:6px 12px;font-size:10px}
+}
+@media(max-width:480px){
+  .card-grid{grid-template-columns:1fr}
+  .pheno-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>AI Genome Library</h1>
+  <p class="subtitle">AI personalities encoded as diploid genomes with 27 cognitive primitives. Browse, compare, find matches, and simulate breeding.</p>
+  <p style="font-size:12px;color:var(--text-muted);margin:0 auto 20px;max-width:500px">Souls reaved from <a href="https://github.com/will-assistant/openclaw-agents" target="_blank" style="color:var(--accent);text-decoration:none">will-assistant/openclaw-agents</a> (217 agents, 23 categories)</p>
+  <div class="stats-bar">
+    <div class="stat"><span id="stat-count">0</span>Genomes</div>
+    <div class="stat"><span id="stat-cats">0</span>Categories</div>
+    <div class="stat"><span>27</span>Genes</div>
+    <div class="stat"><span>8</span>Traits</div>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" data-view="library">Library</button>
+  <button class="nav-btn" data-view="compare">Compare</button>
+  <button class="nav-btn" data-view="stats">Stats</button>
+</nav>
+
+<div class="container">
+  <!-- Library View -->
+  <div id="view-library">
+    <p style="color:var(--text-dim);font-size:13px;max-width:700px;margin:16px auto 0;text-align:center;line-height:1.6">Each card shows an AI personality's top 4 emergent traits, computed from 27 underlying cognitive genes. Click any card for the full genome breakdown. Use <strong style="color:var(--text)">Compare</strong> mode to select two agents for side-by-side analysis and breeding simulation.</p>
+    <div class="filters">
+      <input type="text" class="search-box" id="search" placeholder="Search agents...">
+      <div class="cat-pills" id="cat-pills"></div>
+      <select class="sort-select" id="sort-select">
+        <option value="name">Sort: Name</option>
+        <option value="creativity">Creativity</option>
+        <option value="warmth">Warmth</option>
+        <option value="precision">Precision</option>
+        <option value="wit">Wit</option>
+        <option value="depth">Depth</option>
+        <option value="boldness">Boldness</option>
+        <option value="adaptability">Adaptability</option>
+        <option value="intensity">Intensity</option>
+        <option value="epistasis">Epistasis</option>
+      </select>
+    </div>
+    <div class="card-grid" id="card-grid"></div>
+  </div>
+
+  <!-- Detail View -->
+  <div id="view-detail" class="hidden">
+    <div class="detail-view" id="detail-content"></div>
+  </div>
+
+  <!-- Compare View -->
+  <div id="view-compare" class="hidden">
+    <div class="compare-view" id="compare-content"></div>
+  </div>
+
+  <!-- Matches View -->
+  <div id="view-matches" class="hidden">
+    <div class="detail-view" id="matches-content"></div>
+  </div>
+
+  <!-- Stats View -->
+  <div id="view-stats" class="hidden">
+    <div class="stats-view" id="stats-content"></div>
+  </div>
+</div>
+
+<!-- Compare selection bar -->
+<div class="compare-bar" id="compare-bar">
+  <span style="font-size:12px;color:var(--text-dim)">Compare:</span>
+  <div class="selected-agents" id="selected-agents"></div>
+  <button class="go-btn" id="compare-go" disabled>Compare</button>
+</div>
+
+<div class="footer">DEMI-AI LLC &middot; AI Personality Evolution Engine &middot; 2026<br><span style="font-size:9px;margin-top:4px;display:inline-block">Souls reaved from <a href="https://github.com/will-assistant/openclaw-agents" target="_blank" style="color:var(--accent);text-decoration:none">will-assistant/openclaw-agents</a></span></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+//  LIBRARY DATA (injected at build time)
+// ══════════════════════════════════════════════════════════════════════════════
+const LIBRARY = %%LIBRARY_DATA%%;
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  GENE DEFINITIONS & CONSTANTS
+// ══════════════════════════════════════════════════════════════════════════════
+const GENE_DEFS = {
+  ambiguity_response:{cat:"cognitive",low:"narrow quickly",high:"explore widely"},
+  abstraction_preference:{cat:"cognitive",low:"concrete",high:"abstract"},
+  information_density:{cat:"cognitive",low:"sparse",high:"dense"},
+  temporal_orientation:{cat:"cognitive",low:"past anchored",high:"future leaning"},
+  novelty_seeking:{cat:"cognitive",low:"familiar",high:"novel"},
+  pattern_completion:{cat:"cognitive",low:"conventional",high:"surprising"},
+  certainty_need:{cat:"cognitive",low:"comfortable uncertain",high:"needs certainty"},
+  analytical_drive:{cat:"cognitive",low:"intuitive",high:"systematic"},
+  detail_orientation:{cat:"cognitive",low:"big picture",high:"granular"},
+  pace_preference:{cat:"cognitive",low:"deliberate",high:"rapid"},
+  emotional_granularity:{cat:"social",low:"coarse",high:"fine grained"},
+  social_modeling_depth:{cat:"social",low:"shallow",high:"deep"},
+  empathy_mode:{cat:"social",low:"cognitive",high:"affective"},
+  confrontation_style:{cat:"social",low:"avoidant",high:"direct"},
+  authority_orientation:{cat:"social",low:"independent",high:"deferential"},
+  self_reference:{cat:"social",low:"reserved",high:"self disclosing"},
+  risk_tolerance:{cat:"social",low:"cautious",high:"bold"},
+  verbal_density:{cat:"communicative",low:"terse",high:"expansive"},
+  formality_gradient:{cat:"communicative",low:"casual",high:"formal"},
+  humor_activation:{cat:"communicative",low:"suppressed",high:"active"},
+  metaphor_affinity:{cat:"communicative",low:"literal",high:"figurative"},
+  sensory_language:{cat:"communicative",low:"conceptual",high:"vivid"},
+  cultural_time_depth:{cat:"communicative",low:"contemporary",high:"historical"},
+  playfulness:{cat:"communicative",low:"serious",high:"playful"},
+  context_sensitivity:{cat:"regulatory",low:"consistent",high:"adaptive"},
+  mode_switching:{cat:"regulatory",low:"rigid",high:"fluid"},
+  trait_amplification:{cat:"regulatory",low:"dampened",high:"amplified"}
+};
+
+const GENE_NAMES = Object.keys(GENE_DEFS);
+
+const CAT_COLORS = {
+  cognitive:"var(--cognitive)",social:"var(--social)",
+  communicative:"var(--communicative)",regulatory:"var(--regulatory)"
+};
+
+const CHROMOSOMES = {
+  "Cognitive - Exploration":{"color":"var(--cognitive)","genes":["ambiguity_response","novelty_seeking","pattern_completion","risk_tolerance","certainty_need"]},
+  "Cognitive - Processing":{"color":"var(--cognitive)","genes":["abstraction_preference","analytical_drive","detail_orientation","information_density","pace_preference"]},
+  "Social":{"color":"var(--social)","genes":["emotional_granularity","social_modeling_depth","empathy_mode","confrontation_style","authority_orientation","self_reference"]},
+  "Communicative":{"color":"var(--communicative)","genes":["verbal_density","formality_gradient","humor_activation","metaphor_affinity","sensory_language","playfulness"]},
+  "Temporal + Cultural":{"color":"var(--communicative)","genes":["temporal_orientation","cultural_time_depth"]},
+  "Regulatory":{"color":"var(--regulatory)","genes":["context_sensitivity","mode_switching","trait_amplification"]}
+};
+
+const EPISTASIS_RULES = [
+  {a:"novelty_seeking",ca:["above",70],b:"abstraction_preference",cb:["above",70],target:"pattern_completion",mod:25,desc:"Novelty + abstraction creates genuinely surprising pattern completion"},
+  {a:"analytical_drive",ca:["above",75],b:"certainty_need",cb:["above",70],target:"humor_activation",mod:-20,desc:"Rigorous analytical minds with high certainty needs dampen humor"},
+  {a:"empathy_mode",ca:["above",65],b:"confrontation_style",cb:["above",65],target:"social_modeling_depth",mod:20,desc:"Empathetic directness produces deep Socratic engagement"},
+  {a:"novelty_seeking",ca:["above",70],b:"certainty_need",cb:["below",35],target:"risk_tolerance",mod:25,desc:"Novelty-seeking + comfort with uncertainty breeds boldness"},
+  {a:"detail_orientation",ca:["above",80],b:"verbal_density",cb:["above",80],target:"social_modeling_depth",mod:-15,desc:"Extremely detailed verbosity reduces awareness of audience"},
+  {a:"playfulness",ca:["above",70],b:"cultural_time_depth",cb:["above",70],target:"metaphor_affinity",mod:20,desc:"Playful + historically deep creates rich metaphorical language"},
+  {a:"ambiguity_response",ca:["below",30],b:"analytical_drive",cb:["above",75],target:"certainty_need",mod:15,desc:"Narrowing + analysis creates strong systematic frameworks"},
+  {a:"emotional_granularity",ca:["above",70],b:"sensory_language",cb:["above",65],target:"self_reference",mod:15,desc:"Fine emotional awareness + vivid language increases self-disclosure"},
+  {a:"pace_preference",ca:["above",75],b:"detail_orientation",cb:["below",30],target:"information_density",mod:-20,desc:"Speed + big-picture thinking produces lighter information density"},
+  {a:"confrontation_style",ca:["above",80],b:"empathy_mode",cb:["below",30],target:"social_modeling_depth",mod:-25,desc:"Direct confrontation without empathy reduces social awareness"},
+  {a:"abstraction_preference",ca:["above",75],b:"temporal_orientation",cb:["above",75],target:"risk_tolerance",mod:15,desc:"Abstract future-thinking creates visionary boldness"},
+  {a:"context_sensitivity",ca:["above",70],b:"emotional_granularity",cb:["above",70],target:"mode_switching",mod:20,desc:"Context-aware emotional intelligence enables fluid mode switching"}
+];
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  EXPRESSION ENGINE (JS port of expression.py)
+// ══════════════════════════════════════════════════════════════════════════════
+function clamp(v,lo=0,hi=100){return Math.max(lo,Math.min(hi,v))}
+
+function express(genome){
+  const loci = genome.loci;
+  const raw = {};
+  // Step 1: Resolve diploid
+  for(const gn of GENE_NAMES){
+    const loc = loci[gn];
+    const a = loc.a, b = loc.b;
+    const adom = a.dominance, bdom = b.dominance;
+    const total = adom + bdom;
+    raw[gn] = total === 0 ? (a.value+b.value)/2 : (a.value*adom + b.value*bdom)/total;
+  }
+  const expressed = {...raw};
+
+  // Step 2: Regulatory - trait amplification
+  const amp = expressed.trait_amplification || 50;
+  const ampFactor = (amp - 50) / 100;
+  for(const gn of GENE_NAMES){
+    if(GENE_DEFS[gn].cat === "regulatory") continue;
+    const dev = expressed[gn] - 50;
+    expressed[gn] += dev * ampFactor;
+  }
+
+  // Step 3: Epistasis
+  const activeEpistasis = [];
+  for(const rule of EPISTASIS_RULES){
+    const va = expressed[rule.a] || 50;
+    const vb = expressed[rule.b] || 50;
+    const ca = rule.ca[0]==="above" ? va>rule.ca[1] : va<rule.ca[1];
+    const cb = rule.cb[0]==="above" ? vb>rule.cb[1] : vb<rule.cb[1];
+    if(ca && cb){
+      expressed[rule.target] = (expressed[rule.target]||50) + rule.mod;
+      activeEpistasis.push(rule.desc);
+    }
+  }
+
+  // Step 4: Clamp
+  for(const gn of GENE_NAMES) expressed[gn] = clamp(expressed[gn]);
+
+  // Step 5: Compute traits
+  const g = expressed;
+  const traits = {
+    creativity: clamp(g.novelty_seeking*.35 + g.pattern_completion*.30 + g.ambiguity_response*.20 + g.abstraction_preference*.15),
+    warmth: clamp(g.empathy_mode*.30 + g.social_modeling_depth*.25 + g.emotional_granularity*.25 + g.self_reference*.20),
+    precision: clamp(g.analytical_drive*.35 + g.detail_orientation*.30 + g.certainty_need*.20 + (100-g.ambiguity_response)*.15),
+    wit: clamp(g.humor_activation*.35 + g.playfulness*.30 + g.metaphor_affinity*.20 + g.pace_preference*.15),
+    depth: clamp(g.abstraction_preference*.30 + g.information_density*.25 + g.cultural_time_depth*.25 + g.verbal_density*.20),
+    boldness: clamp(g.risk_tolerance*.30 + g.confrontation_style*.25 + (100-g.authority_orientation)*.25 + g.novelty_seeking*.20),
+    adaptability: clamp(g.context_sensitivity*.35 + g.mode_switching*.35 + g.ambiguity_response*.30),
+    intensity: clamp(g.trait_amplification*.25 + g.information_density*.25 + g.verbal_density*.25 + (100-g.pace_preference)*.25)
+  };
+
+  return {expressed, traits, activeEpistasis};
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  BREEDING ENGINE (JS port of breeder.py)
+// ══════════════════════════════════════════════════════════════════════════════
+function formGamete(genome, geneList){
+  let strand = Math.random()<.5 ? "a" : "b";
+  const gamete = {};
+  // Crossover with 70% probability, 2 points
+  let points = [];
+  if(Math.random()<0.7 && geneList.length>1){
+    const maxPts = Math.min(2, geneList.length-1);
+    const candidates = [];
+    for(let i=1;i<geneList.length;i++) candidates.push(i);
+    for(let i=0;i<maxPts;i++){
+      const idx = Math.floor(Math.random()*candidates.length);
+      points.push(candidates.splice(idx,1)[0]);
+    }
+    points.sort((a,b)=>a-b);
+  }
+  let pi=0;
+  for(let i=0;i<geneList.length;i++){
+    if(pi<points.length && i===points[pi]){strand=strand==="a"?"b":"a";pi++}
+    const loc = genome.loci[geneList[i]];
+    gamete[geneList[i]] = {...(strand==="a" ? loc.a : loc.b)};
+  }
+  return gamete;
+}
+
+function mutateAllele(allele, isReg=false){
+  const rate = isReg ? 0.15 : 0.05;
+  const a = {...allele};
+  if(Math.random()<rate){
+    a.value = clamp(a.value + (Math.random()*2-1)*15);
+  }
+  if(Math.random()<rate*0.3){
+    a.dominance = clamp(a.dominance + (Math.random()*2-1)*0.1, 0, 1);
+  }
+  return a;
+}
+
+function breed(parentA, parentB){
+  const child = {loci:{}};
+  for(const [chrName, chrData] of Object.entries(CHROMOSOMES)){
+    const genes = chrData.genes;
+    const gamA = formGamete(parentA, genes);
+    const gamB = formGamete(parentB, genes);
+    for(const gn of genes){
+      const isReg = GENE_DEFS[gn].cat === "regulatory";
+      child.loci[gn] = {
+        a: mutateAllele(gamA[gn], isReg),
+        b: mutateAllele(gamB[gn], isReg)
+      };
+    }
+  }
+  return child;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  COMPATIBILITY (JS port of agent_report.py)
+// ══════════════════════════════════════════════════════════════════════════════
+function compatibility(agentA, agentB, sims=12){
+  const genomeA = {loci:{}}, genomeB = {loci:{}};
+  // Reconstruct genome objects from library data
+  for(const gn of GENE_NAMES){
+    genomeA.loci[gn] = agentA.genome.loci[gn];
+    genomeB.loci[gn] = agentB.genome.loci[gn];
+  }
+  const phenoA = express(genomeA), phenoB = express(genomeB);
+
+  // Genetic distance
+  let distSum=0;
+  for(const gn of GENE_NAMES) distSum += Math.abs(phenoA.expressed[gn]-phenoB.expressed[gn]);
+  const geneticDistance = distSum / GENE_NAMES.length;
+
+  // Trait complementarity
+  const traitNames = Object.keys(phenoA.traits);
+  let compSum=0;
+  for(const t of traitNames) compSum += Math.abs(phenoA.traits[t]-phenoB.traits[t]);
+  const complementarity = compSum / traitNames.length;
+
+  // Simulate breedings
+  const offspringTraits = [];
+  let totalEpistasis=0, maxEpistasis=0;
+  for(let i=0;i<sims;i++){
+    const child = breed(genomeA, genomeB);
+    const childPheno = express(child);
+    offspringTraits.push(childPheno.traits);
+    totalEpistasis += childPheno.activeEpistasis.length;
+    maxEpistasis = Math.max(maxEpistasis, childPheno.activeEpistasis.length);
+  }
+
+  // Predicted trait ranges
+  const predicted = {};
+  for(const t of traitNames){
+    const vals = offspringTraits.map(o=>o[t]);
+    predicted[t] = {
+      min: Math.round(Math.min(...vals)*10)/10,
+      max: Math.round(Math.max(...vals)*10)/10,
+      avg: Math.round(vals.reduce((a,b)=>a+b,0)/vals.length*10)/10
+    };
+  }
+
+  const novelty = Math.min(100, geneticDistance*3);
+  const complement = Math.min(100, complementarity*2.5);
+  const epiScore = Math.min(100, (totalEpistasis/sims)*25);
+  const interest = Math.round(novelty*.35 + complement*.30 + epiScore*.35);
+
+  return {geneticDistance:Math.round(geneticDistance*10)/10, complementarity:Math.round(complementarity*10)/10, maxEpistasis, avgEpistasis:Math.round(totalEpistasis/sims*10)/10, predicted, interest};
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  UI HELPERS
+// ══════════════════════════════════════════════════════════════════════════════
+function traitColor(v){return v>=75?'var(--accent)':v>=55?'var(--cognitive)':v>=40?'var(--communicative)':'var(--social)'}
+function catColor(cat){return CAT_COLORS[cat]||'var(--text-dim)'}
+function fmt(n){return Math.round(n)}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  APP STATE & ROUTING
+// ══════════════════════════════════════════════════════════════════════════════
+const state = {
+  view: 'library',
+  search: '',
+  category: null,
+  sort: 'name',
+  compareMode: false,
+  selected: [],  // slugs for comparison
+  detailSlug: null
+};
+
+const agents = LIBRARY.agents;
+const agentMap = {};
+agents.forEach(a => agentMap[a.slug] = a);
+
+function switchView(view){
+  state.view = view;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+  ['library','detail','compare','matches','stats'].forEach(v=>{
+    document.getElementById('view-'+v).classList.toggle('hidden',v!==view);
+  });
+  if(view==='library') renderLibrary();
+  if(view==='stats') renderStats();
+  window.scrollTo({top:0});
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  LIBRARY VIEW
+// ══════════════════════════════════════════════════════════════════════════════
+function renderCatPills(){
+  const cats = LIBRARY.categories.sort();
+  const el = document.getElementById('cat-pills');
+  el.innerHTML = '<button class="cat-pill active" data-cat="">All</button>' +
+    cats.map(c=>`<button class="cat-pill" data-cat="${c}">${c.replace(/-/g,' ')}</button>`).join('');
+  el.querySelectorAll('.cat-pill').forEach(pill=>{
+    pill.onclick = ()=>{
+      state.category = pill.dataset.cat || null;
+      el.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('active'));
+      pill.classList.add('active');
+      renderCards();
+    };
+  });
+}
+
+function getFilteredAgents(){
+  let list = [...agents];
+  if(state.search){
+    const q = state.search.toLowerCase();
+    list = list.filter(a=>a.name.toLowerCase().includes(q)||a.category.includes(q));
+  }
+  if(state.category) list = list.filter(a=>a.category===state.category);
+  if(state.sort==='name') list.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(state.sort==='epistasis') list.sort((a,b)=>b.active_epistasis-a.active_epistasis);
+  else list.sort((a,b)=>(b.phenotype[state.sort]||0)-(a.phenotype[state.sort]||0));
+  return list;
+}
+
+function renderCards(){
+  const grid = document.getElementById('card-grid');
+  const filtered = getFilteredAgents();
+  grid.innerHTML = filtered.map(a=>{
+    const topTraits = Object.entries(a.phenotype).sort((x,y)=>y[1]-x[1]).slice(0,4);
+    const sel = state.selected.includes(a.slug);
+    return `<div class="agent-card" data-slug="${a.slug}">
+      <div class="compare-check ${sel?'selected':''}" data-slug="${a.slug}">${sel?'&#10003;':''}</div>
+      ${a.active_epistasis?`<div class="epistasis-badge">&#9889; ${a.active_epistasis}</div>`:''}
+      <div class="name">${a.name}</div>
+      <div class="category">${a.category.replace(/-/g,' ')}</div>
+      ${topTraits.map(([t,v])=>`<div class="trait-row">
+        <span class="trait-name">${t}</span>
+        <div class="trait-bar"><div class="trait-fill" style="width:${v}%;background:${traitColor(v)}"></div></div>
+        <span class="trait-val">${fmt(v)}</span>
+      </div>`).join('')}
+    </div>`;
+  }).join('');
+
+  grid.querySelectorAll('.agent-card').forEach(card=>{
+    card.onclick = (e)=>{
+      if(e.target.closest('.compare-check')){
+        toggleCompare(card.dataset.slug);
+        return;
+      }
+      if(state.compareMode){
+        toggleCompare(card.dataset.slug);
+        return;
+      }
+      showDetail(card.dataset.slug);
+    };
+  });
+}
+
+function renderLibrary(){
+  renderCatPills();
+  renderCards();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  DETAIL VIEW
+// ══════════════════════════════════════════════════════════════════════════════
+function showDetail(slug){
+  state.detailSlug = slug;
+  const a = agentMap[slug];
+  if(!a) return;
+
+  const genome = a.genome;
+  const pheno = express({loci:genome.loci});
+  const sortedTraits = Object.entries(pheno.traits).sort((x,y)=>y[1]-x[1]);
+  const hasEpistasis = pheno.activeEpistasis.length > 0;
+
+  let html = `<button class="back-btn" onclick="switchView('library')">&larr; Back to Library</button>`;
+  html += `<div class="detail-header">
+    <h2>${a.name}</h2>
+    <div class="meta">${a.category.replace(/-/g,' ')} &middot; <a href="${a.source_url}" target="_blank">View SOUL.md</a></div>
+    <div class="detail-actions">
+      <button class="match-btn" onclick="showMatches('${slug}')">&#9829; Find Matches</button>
+    </div>
+  </div>`;
+
+  // Section navigation pills
+  html += `<div class="detail-nav">
+    <button class="detail-nav-btn" onclick="document.getElementById('sec-phenotype').scrollIntoView({behavior:'smooth',block:'start'})">Phenotype</button>
+    <button class="detail-nav-btn" onclick="document.getElementById('sec-distance').scrollIntoView({behavior:'smooth',block:'start'})">Distance Map</button>
+    ${hasEpistasis?'<button class="detail-nav-btn" onclick="document.getElementById(\'sec-epistasis\').scrollIntoView({behavior:\'smooth\',block:\'start\'})">Epistasis</button>':''}
+    <button class="detail-nav-btn" onclick="document.getElementById('sec-genome').scrollIntoView({behavior:'smooth',block:'start'})">Genome</button>
+  </div>`;
+
+  // ── 1. Phenotype grid ──────────────────────────────────────────────
+  html += `<div id="sec-phenotype" style="scroll-margin-top:110px">`;
+  html += `<div class="section-title">Expressed Phenotype</div>`;
+  html += `<p style="color:var(--text-dim);font-size:12px;margin:-8px 0 16px;line-height:1.6">These 8 traits emerge from clusters of underlying genes. They are not stored directly &mdash; they are computed from the diploid genome below through dominance resolution, regulatory amplification, and epistasis interactions.</p>`;
+  html += `<div class="pheno-grid">${sortedTraits.map(([t,v])=>`<div class="trait-card">
+    <div class="t-name">${t}</div>
+    <div class="t-val" style="color:${traitColor(v)}">${fmt(v)}</div>
+    <div class="t-bar"><div class="t-fill" style="width:${v}%;background:${traitColor(v)}"></div></div>
+  </div>`).join('')}</div>`;
+  html += `</div>`;
+
+  // ── 2. Distance graph (moved up from bottom) ───────────────────────
+  html += `<div id="sec-distance" style="scroll-margin-top:110px">`;
+  html += `<div class="section-title">Genetic Distance Map</div>`;
+  html += `<p style="color:var(--text-dim);font-size:12px;margin:-8px 0 16px;line-height:1.6">This agent is at the center. Every other agent is positioned by genetic distance &mdash; closer means more similar. Grouped and colored by category. Hover for details, click to navigate.</p>`;
+  html += renderDistanceGraph(slug);
+  html += `</div>`;
+
+  // ── 3. Epistasis ───────────────────────────────────────────────────
+  if(hasEpistasis){
+    html += `<div id="sec-epistasis" style="scroll-margin-top:110px">`;
+    html += `<div class="section-title">Active Epistasis</div>`;
+    html += `<p style="color:var(--text-dim);font-size:12px;margin:-8px 0 16px;line-height:1.6">Epistasis occurs when two genes both cross specific thresholds, modifying a third gene. These non-linear interactions create emergent qualities that neither gene would produce alone.</p>`;
+    pheno.activeEpistasis.forEach(d=>{
+      html += `<div class="epistasis-row">&#9889; ${d}</div>`;
+    });
+    html += `</div>`;
+  }
+
+  // ── 4. Diploid genome (collapsible accordion) ──────────────────────
+  html += `<div id="sec-genome" style="scroll-margin-top:110px">`;
+  html += `<div class="section-title">Diploid Genome <button class="genome-toggle" onclick="toggleAllChromosomes(true)">Expand All</button></div>`;
+  html += `<p style="color:var(--text-dim);font-size:12px;margin:-8px 0 16px;line-height:1.6">Every gene has two alleles &mdash; one from each parent. The dominant allele is expressed, the recessive is carried silently. Click a chromosome to expand its genes.</p>`;
+  html += `<div class="legend">
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--strand-a)"></div>Allele A</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--strand-b)"></div>Allele B</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--border)"></div>Midpoint (50)</div>
+  </div>`;
+
+  for(const [chrName, chrData] of Object.entries(CHROMOSOMES)){
+    const chrId = 'chr-'+chrName.toLowerCase().replace(/[^a-z]+/g,'-');
+    html += `<div class="chr-accordion" onclick="toggleChromosome('${chrId}')">
+      <div class="chr-dot" style="background:${chrData.color}"></div>
+      <span class="chr-name">${chrName}</span>
+      <span class="chr-count">${chrData.genes.length} genes</span>
+      <span class="chevron">&#9654;</span>
+    </div>`;
+    html += `<div class="chr-genes" id="${chrId}">`;
+    for(const gn of chrData.genes){
+      const loc = genome.loci[gn];
+      const av = Math.round(loc.a.value), bv = Math.round(loc.b.value);
+      const def = GENE_DEFS[gn];
+      html += `<div class="gene-row">
+        <div class="gene-name">${gn.replace(/_/g,' ')}</div>
+        <div class="gene-vis">
+          <div class="gene-mid"></div>
+          <div class="allele-bar allele-a" style="left:${Math.min(av,50)}%;width:${Math.abs(av-50)}%"></div>
+          <div class="allele-bar allele-b" style="left:${Math.min(bv,50)}%;width:${Math.abs(bv-50)}%"></div>
+        </div>
+        <div class="gene-vals"><span class="va">${av}</span> / <span class="vb">${bv}</span></div>
+      </div>
+      <div class="gene-labels"><span>${def.low}</span><span>${def.high}</span></div>`;
+    }
+    html += `</div>`;
+  }
+  html += `</div>`;
+
+  document.getElementById('detail-content').innerHTML = html;
+  switchView('detail');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  MATCH RANKINGS
+// ══════════════════════════════════════════════════════════════════════════════
+function showMatches(slug){
+  const self = agentMap[slug];
+  if(!self) return;
+
+  // Compute genetic distance and breeding interest for all other agents
+  const results = agents.filter(a=>a.slug!==slug).map(other=>{
+    // Quick genetic distance (expressed genes only, no breeding sim)
+    let distSum=0;
+    for(const gn of GENE_NAMES){
+      distSum += Math.abs((self.expressed_genes[gn]||50)-(other.expressed_genes[gn]||50));
+    }
+    const geneticDistance = distSum / GENE_NAMES.length;
+
+    // Full compatibility with breeding simulation
+    const compat = compatibility(self, other, 8);
+
+    return {
+      agent: other,
+      geneticDistance: Math.round(geneticDistance*10)/10,
+      interest: compat.interest,
+      complementarity: compat.complementarity,
+      maxEpistasis: compat.maxEpistasis
+    };
+  });
+
+  // Two sorted lists
+  const byClosest = [...results].sort((a,b)=>a.geneticDistance-b.geneticDistance);
+  const byBreeding = [...results].sort((a,b)=>b.interest-a.interest);
+
+  let html = `<button class="back-btn" onclick="showDetail('${slug}')">&larr; Back to ${self.name}</button>`;
+  html += `<div class="detail-header"><h2>Matches for ${self.name}</h2>
+    <div class="meta">${self.category.replace(/-/g,' ')}</div></div>`;
+
+  html += `<p style="color:var(--text-dim);font-size:12px;margin:0 0 20px;line-height:1.6"><strong style="color:var(--text)">Closest Match</strong> ranks agents by genetic distance &mdash; how similar their expressed genes are. Low distance means similar personalities. <strong style="color:var(--text)">Best Breeding Partner</strong> ranks by breeding interest score &mdash; a composite of genetic novelty, trait complementarity, and epistasis potential. High interest means their offspring would be genetically diverse and interesting.</p>`;
+
+  // Tabs
+  html += `<div class="match-tabs">
+    <button class="match-tab active" onclick="switchMatchTab(this,'closest')">Closest Match</button>
+    <button class="match-tab" onclick="switchMatchTab(this,'breeding')">Best Breeding Partner</button>
+  </div>`;
+
+  // Closest match list
+  html += `<div id="match-closest" class="match-section">`;
+  byClosest.slice(0,20).forEach((r,i)=>{
+    html += `<div class="match-card" onclick="showDetail('${r.agent.slug}')">
+      <div class="match-rank">#${i+1}</div>
+      <div class="match-info">
+        <div class="match-name">${r.agent.name}</div>
+        <div class="match-cat">${r.agent.category.replace(/-/g,' ')}</div>
+      </div>
+      <div class="match-scores">
+        <div class="match-score"><div class="ms-val">${fmt(r.geneticDistance)}</div><div class="ms-label">Distance</div></div>
+        <div class="match-score"><div class="ms-val">${r.interest}</div><div class="ms-label">Interest</div></div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // Breeding partner list
+  html += `<div id="match-breeding" class="match-section hidden">`;
+  byBreeding.slice(0,20).forEach((r,i)=>{
+    html += `<div class="match-card" onclick="showDetail('${r.agent.slug}')">
+      <div class="match-rank">#${i+1}</div>
+      <div class="match-info">
+        <div class="match-name">${r.agent.name}</div>
+        <div class="match-cat">${r.agent.category.replace(/-/g,' ')}</div>
+      </div>
+      <div class="match-scores">
+        <div class="match-score"><div class="ms-val">${r.interest}</div><div class="ms-label">Interest</div></div>
+        <div class="match-score"><div class="ms-val">${fmt(r.complementarity)}</div><div class="ms-label">Complementarity</div></div>
+        <div class="match-score"><div class="ms-val">${r.maxEpistasis}</div><div class="ms-label">Epistasis</div></div>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  document.getElementById('matches-content').innerHTML = html;
+  switchView('matches');
+}
+
+function toggleChromosome(id){
+  const genes = document.getElementById(id);
+  const accordion = genes.previousElementSibling;
+  const isExpanded = genes.classList.contains('expanded');
+  genes.classList.toggle('expanded');
+  accordion.classList.toggle('expanded');
+}
+
+function toggleAllChromosomes(expand){
+  document.querySelectorAll('.chr-genes').forEach(el=>{
+    el.classList.toggle('expanded', expand);
+    el.previousElementSibling.classList.toggle('expanded', expand);
+  });
+  const btn = document.querySelector('.genome-toggle');
+  if(btn){
+    btn.textContent = expand ? 'Collapse All' : 'Expand All';
+    btn.setAttribute('onclick', expand ? 'toggleAllChromosomes(false)' : 'toggleAllChromosomes(true)');
+  }
+}
+
+function renderDistanceGraph(slug){
+  const self = agentMap[slug];
+  if(!self) return '';
+
+  // Compute distances from self to all others
+  const others = agents.filter(a=>a.slug!==slug).map(other=>{
+    let distSum=0;
+    for(const gn of GENE_NAMES){
+      distSum += Math.abs((self.expressed_genes[gn]||50)-(other.expressed_genes[gn]||50));
+    }
+    return {agent:other, distance:distSum/GENE_NAMES.length};
+  });
+
+  // Normalize distances for radial positioning
+  const maxDist = Math.max(...others.map(o=>o.distance));
+  const minDist = Math.min(...others.map(o=>o.distance));
+
+  const size = 520;
+  const cx = size/2, cy = size/2;
+  const maxR = size/2 - 40; // max radius for furthest agent
+  const minR = 60; // min radius for closest agent
+
+  // Category colors for the dots
+  const catColorMap = {};
+  const catSet = new Set(others.map(o=>o.agent.category));
+  const catColors = ['#00ffa3','#00b4d8','#ff6b9d','#ffd166','#c77dff','#ff8c42','#7dd87d','#d88c7d','#8cd8d0','#d8c87d','#7d8cd8','#d87dba','#a0d87d','#7dd8a8','#d8a07d','#7dafd8','#c0d87d','#d87d9e','#7dd8c4','#b87dd8','#d8b87d','#7db8d8','#d87db8'];
+  const cats = [...catSet].sort();
+  cats.forEach((c,i)=>catColorMap[c]=catColors[i%catColors.length]);
+
+  // Assign angular positions - spread by category, then within category
+  const byCat = {};
+  others.forEach(o=>{
+    const cat = o.agent.category;
+    if(!byCat[cat]) byCat[cat]=[];
+    byCat[cat].push(o);
+  });
+
+  // Sort categories and assign angular slices
+  const sortedCats = Object.keys(byCat).sort();
+  let angleOffset = 0;
+  const positioned = [];
+  const totalAgents = others.length;
+
+  sortedCats.forEach(cat=>{
+    const catAgents = byCat[cat].sort((a,b)=>a.distance-b.distance);
+    const sliceSize = (2*Math.PI) * (catAgents.length / totalAgents);
+    catAgents.forEach((o,i)=>{
+      const angle = angleOffset + (sliceSize/(catAgents.length))*(i+0.5);
+      const distNorm = maxDist===minDist ? 0.5 : (o.distance-minDist)/(maxDist-minDist);
+      const r = minR + distNorm*(maxR-minR);
+      positioned.push({
+        ...o,
+        x: cx + r*Math.cos(angle-Math.PI/2),
+        y: cy + r*Math.sin(angle-Math.PI/2),
+        color: catColorMap[cat]
+      });
+    });
+    angleOffset += sliceSize;
+  });
+
+  // Build SVG
+  let svg = `<div class="distance-graph" id="dg-container">`;
+
+  // Legend
+  svg += `<div class="dg-legend">`;
+  sortedCats.forEach(c=>{
+    svg += `<div class="dg-legend-item"><div class="dg-legend-dot" style="background:${catColorMap[c]}"></div>${c.replace(/-/g,' ')}</div>`;
+  });
+  svg += `</div>`;
+
+  svg += `<svg viewBox="0 0 ${size} ${size}">`;
+
+  // Distance rings
+  const ringCount = 4;
+  for(let i=1;i<=ringCount;i++){
+    const r = minR + (maxR-minR)*(i/ringCount);
+    const distVal = fmt(minDist + (maxDist-minDist)*(i/ringCount));
+    svg += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="1" stroke-dasharray="4,4"/>`;
+    svg += `<text x="${cx+r+4}" y="${cy-4}" fill="rgba(255,255,255,.2)" font-size="9" font-family="Space Mono,monospace">${distVal}</text>`;
+  }
+
+  // Connection lines (faint)
+  positioned.forEach(p=>{
+    const opacity = 0.03 + 0.12*(1 - (p.distance-minDist)/(maxDist-minDist||1));
+    svg += `<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="${p.color}" stroke-width="1" opacity="${opacity.toFixed(2)}"/>`;
+  });
+
+  // Other agent dots
+  positioned.forEach(p=>{
+    const nodeR = 5 + 3*(1 - (p.distance-minDist)/(maxDist-minDist||1));
+    svg += `<circle class="dg-node" cx="${p.x}" cy="${p.y}" r="${nodeR}" fill="${p.color}" opacity="0.7"
+      onmouseenter="dgTooltip('${p.agent.name.replace(/'/g,"\\'")}','${p.agent.category.replace(/-/g,' ')}',${fmt(p.distance)},event)"
+      onmouseleave="dgHide()"
+      onclick="showDetail('${p.agent.slug}')"/>`;
+  });
+
+  // Center node (self)
+  svg += `<circle cx="${cx}" cy="${cy}" r="12" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/>`;
+  svg += `<text x="${cx}" y="${cy+30}" text-anchor="middle" fill="var(--accent)" font-size="11" font-family="Space Mono,monospace" font-weight="700">${self.name}</text>`;
+
+  svg += `</svg>`;
+  svg += `<div class="dg-tooltip" id="dg-tooltip"></div>`;
+  svg += `</div>`;
+
+  return svg;
+}
+
+function dgTooltip(name,cat,dist,e){
+  const tip = document.getElementById('dg-tooltip');
+  const container = document.getElementById('dg-container');
+  if(!tip||!container) return;
+  const rect = container.getBoundingClientRect();
+  tip.innerHTML = `<strong>${name}</strong><br><span style="color:var(--text-muted)">${cat}</span><br>Distance: <span style="color:var(--accent)">${dist}</span>`;
+  tip.style.left = (e.clientX-rect.left+12)+'px';
+  tip.style.top = (e.clientY-rect.top-10)+'px';
+  tip.classList.add('visible');
+}
+
+function dgHide(){
+  const tip = document.getElementById('dg-tooltip');
+  if(tip) tip.classList.remove('visible');
+}
+
+function switchMatchTab(btn, tab){
+  btn.parentElement.querySelectorAll('.match-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('match-closest').classList.toggle('hidden', tab!=='closest');
+  document.getElementById('match-breeding').classList.toggle('hidden', tab!=='breeding');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  COMPARE MODE
+// ══════════════════════════════════════════════════════════════════════════════
+function toggleCompare(slug){
+  const idx = state.selected.indexOf(slug);
+  if(idx>-1) state.selected.splice(idx,1);
+  else if(state.selected.length<2) state.selected.push(slug);
+  else{state.selected.shift();state.selected.push(slug)}
+  updateCompareBar();
+  renderCards();
+}
+
+function updateCompareBar(){
+  const bar = document.getElementById('compare-bar');
+  const chips = document.getElementById('selected-agents');
+  const btn = document.getElementById('compare-go');
+  bar.classList.toggle('visible', state.selected.length>0);
+  chips.innerHTML = state.selected.map(s=>{
+    const a = agentMap[s];
+    return `<div class="sel-chip">${a?a.name:s} <span class="x" onclick="event.stopPropagation();toggleCompare('${s}')">&times;</span></div>`;
+  }).join('');
+  btn.disabled = state.selected.length!==2;
+}
+
+function showCompare(){
+  if(state.selected.length!==2) return;
+  const a1 = agentMap[state.selected[0]], a2 = agentMap[state.selected[1]];
+  if(!a1||!a2) return;
+
+  const p1 = express({loci:a1.genome.loci}), p2 = express({loci:a2.genome.loci});
+  const traitNames = Object.keys(p1.traits).sort((a,b)=>((p1.traits[b]+p2.traits[b])/2)-((p1.traits[a]+p2.traits[a])/2));
+
+  let html = `<button class="back-btn" onclick="switchView('library')">&larr; Back to Library</button>`;
+  html += `<div class="detail-header"><h2>${a1.name} vs ${a2.name}</h2></div>`;
+
+  // Trait comparison (butterfly chart)
+  html += `<div class="section-title">Trait Comparison</div>`;
+  html += `<p style="color:var(--text-dim);font-size:12px;margin:-8px 0 16px;line-height:1.6">Side-by-side comparison of the 8 emergent traits. Longer bars indicate stronger expression. Large differences between agents suggest high genetic diversity &mdash; which tends to produce more interesting offspring with wider trait ranges.</p>`;
+  html += `<div class="legend">
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--strand-a)"></div>${a1.name}</div>
+    <div class="legend-item"><div class="legend-swatch" style="background:var(--strand-b)"></div>${a2.name}</div>
+  </div>`;
+  html += `<div class="compare-traits">`;
+  for(const t of traitNames){
+    const v1=p1.traits[t], v2=p2.traits[t];
+    html += `<div class="ct-row">
+      <span class="ct-val ct-val-l">${fmt(v1)}</span>
+      <div class="ct-bar-l"><div class="ct-fill-l" style="width:${v1}%"></div></div>
+      <span class="ct-name">${t}</span>
+      <div class="ct-bar-r"><div class="ct-fill-r" style="width:${v2}%"></div></div>
+      <span class="ct-val ct-val-r">${fmt(v2)}</span>
+    </div>`;
+  }
+  html += `</div>`;
+
+  // Gene comparison
+  html += `<div class="section-title">Gene-Level Comparison (Expressed Values)</div>`;
+  for(const [chrName, chrData] of Object.entries(CHROMOSOMES)){
+    html += `<div class="chr-label"><div class="chr-dot" style="background:${chrData.color}"></div>${chrName}</div>`;
+    for(const gn of chrData.genes){
+      const v1 = Math.round(p1.expressed[gn]), v2 = Math.round(p2.expressed[gn]);
+      const diff = v2-v1;
+      const diffColor = Math.abs(diff)>15?'var(--accent)':Math.abs(diff)>5?'var(--text-dim)':'var(--text-muted)';
+      html += `<div class="ct-row">
+        <span class="ct-val ct-val-l">${v1}</span>
+        <div class="ct-bar-l"><div class="ct-fill-l" style="width:${v1}%"></div></div>
+        <span class="ct-name" style="font-size:10px">${gn.replace(/_/g,' ')}</span>
+        <div class="ct-bar-r"><div class="ct-fill-r" style="width:${v2}%"></div></div>
+        <span class="ct-val ct-val-r">${v2}</span>
+      </div>`;
+    }
+  }
+
+  // Compatibility panel
+  const compat = compatibility(a1, a2);
+  html += `<div class="compat-panel">
+    <div class="compat-title">Breeding Compatibility</div>
+    <p style="color:var(--text-dim);font-size:12px;margin:-4px 0 16px;line-height:1.6">12 offspring were simulated using chromosomal crossover, mutation, and epistasis. The ranges below show the predicted spread of traits across all simulated children. <strong style="color:var(--text)">Breeding Interest</strong> is a composite score (0&ndash;100) balancing genetic novelty, trait complementarity, and epistasis potential.</p>
+    <div class="compat-stats">
+      <div class="compat-stat"><div class="label">Breeding Interest</div><div class="value">${compat.interest}</div></div>
+      <div class="compat-stat"><div class="label">Genetic Distance</div><div class="value">${compat.geneticDistance}</div></div>
+      <div class="compat-stat"><div class="label">Complementarity</div><div class="value">${compat.complementarity}</div></div>
+      <div class="compat-stat"><div class="label">Peak Epistasis</div><div class="value">${compat.maxEpistasis}</div></div>
+    </div>
+    <div class="offspring-title">Predicted Offspring Trait Ranges</div>`;
+
+  for(const t of traitNames){
+    const p = compat.predicted[t];
+    const rangeLeft = p.min;
+    const rangeWidth = p.max - p.min;
+    html += `<div class="offspring-row">
+      <span class="offspring-name">${t}</span>
+      <div class="offspring-range">
+        <div class="offspring-fill" style="left:${rangeLeft}%;width:${rangeWidth}%"></div>
+        <div class="offspring-avg" style="left:${p.avg}%"></div>
+      </div>
+      <span class="offspring-vals">${fmt(p.min)} - ${fmt(p.avg)} - ${fmt(p.max)}</span>
+    </div>`;
+  }
+  html += `</div>`;
+
+  document.getElementById('compare-content').innerHTML = html;
+  switchView('compare');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  STATS VIEW
+// ══════════════════════════════════════════════════════════════════════════════
+function renderStats(){
+  const traitNames = ["creativity","warmth","precision","wit","depth","boldness","adaptability","intensity"];
+  let html = '';
+
+  // Trait distributions
+  html += `<div class="section-title">Trait Distributions Across Library</div>`;
+  html += `<p style="color:var(--text-dim);font-size:12px;margin:-8px 0 16px;line-height:1.6">Box plots showing how each emergent trait is distributed across all ${agents.length} agents. The colored box spans the 25th to 75th percentile (the middle half of agents), and the white line marks the median. Values shown are min &ndash; median &ndash; max.</p>`;
+  html += `<div class="stat-card" style="margin-bottom:24px">`;
+  for(const t of traitNames){
+    const vals = agents.map(a=>a.phenotype[t]).sort((a,b)=>a-b);
+    const min=vals[0], max=vals[vals.length-1];
+    const q1=vals[Math.floor(vals.length*.25)], q3=vals[Math.floor(vals.length*.75)];
+    const median=vals[Math.floor(vals.length*.5)];
+    html += `<div class="dist-row">
+      <span class="dist-label">${t}</span>
+      <div class="dist-bar">
+        <div class="dist-box" style="left:${q1}%;width:${q3-q1}%;background:${traitColor(median)}"></div>
+        <div class="dist-median" style="left:${median}%"></div>
+      </div>
+      <span class="dist-vals">${fmt(min)}-${fmt(median)}-${fmt(max)}</span>
+    </div>`;
+  }
+  html += `</div>`;
+
+  html += `<div class="stats-grid">`;
+
+  // Most extreme agents per trait
+  html += `<div class="stat-card"><h3>Highest Trait Scores</h3><ul class="ranking-list">`;
+  for(const t of traitNames){
+    const top = [...agents].sort((a,b)=>b.phenotype[t]-a.phenotype[t])[0];
+    html += `<li><span class="rank" style="width:auto;margin-right:4px;text-transform:capitalize">${t}</span><span class="r-name" style="cursor:pointer" onclick="showDetail('${top.slug}')">${top.name}</span><span class="r-val">${fmt(top.phenotype[t])}</span></li>`;
+  }
+  html += `</ul></div>`;
+
+  // Most epistasis
+  html += `<div class="stat-card"><h3>Most Gene Interactions</h3><ul class="ranking-list">`;
+  const byEpi = [...agents].sort((a,b)=>b.active_epistasis-a.active_epistasis).slice(0,8);
+  byEpi.forEach((a,i)=>{
+    html += `<li><span class="rank">#${i+1}</span><span class="r-name" style="cursor:pointer" onclick="showDetail('${a.slug}')">${a.name}</span><span class="r-val">${a.active_epistasis} rules</span></li>`;
+  });
+  html += `</ul></div>`;
+
+  // Most unique (highest avg distance from all others)
+  html += `<div class="stat-card"><h3>Most Unique Genomes</h3><ul class="ranking-list">`;
+  const uniqueness = agents.map(a=>{
+    let totalDist=0;
+    agents.forEach(b=>{
+      if(a.slug===b.slug) return;
+      let d=0;
+      for(const gn of GENE_NAMES) d+=Math.abs((a.expressed_genes[gn]||50)-(b.expressed_genes[gn]||50));
+      totalDist += d/GENE_NAMES.length;
+    });
+    return {agent:a, avg:totalDist/(agents.length-1)};
+  }).sort((a,b)=>b.avg-a.avg);
+  uniqueness.slice(0,8).forEach((u,i)=>{
+    html += `<li><span class="rank">#${i+1}</span><span class="r-name" style="cursor:pointer" onclick="showDetail('${u.agent.slug}')">${u.agent.name}</span><span class="r-val">${fmt(u.avg)} distance</span></li>`;
+  });
+  html += `</ul></div>`;
+
+  // Category overview
+  html += `<div class="stat-card"><h3>Category Averages</h3><ul class="ranking-list">`;
+  const catAvgs = {};
+  agents.forEach(a=>{
+    if(!catAvgs[a.category]) catAvgs[a.category]={count:0,traits:{}};
+    catAvgs[a.category].count++;
+    for(const t of traitNames){
+      catAvgs[a.category].traits[t] = (catAvgs[a.category].traits[t]||0) + a.phenotype[t];
+    }
+  });
+  Object.entries(catAvgs).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([cat,data])=>{
+    const topTrait = Object.entries(data.traits).sort((a,b)=>b[1]-a[1])[0];
+    const avg = fmt(topTrait[1]/data.count);
+    html += `<li><span class="rank">${data.count}</span><span class="r-name">${cat.replace(/-/g,' ')}</span><span class="r-val">${topTrait[0]}=${avg}</span></li>`;
+  });
+  html += `</ul></div>`;
+
+  html += `</div>`;
+  document.getElementById('stats-content').innerHTML = html;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  INITIALIZATION
+// ══════════════════════════════════════════════════════════════════════════════
+document.getElementById('stat-count').textContent = LIBRARY.count;
+document.getElementById('stat-cats').textContent = LIBRARY.categories.length;
+
+// Search
+document.getElementById('search').addEventListener('input', e=>{
+  state.search = e.target.value;
+  renderCards();
+});
+
+// Sort
+document.getElementById('sort-select').addEventListener('change', e=>{
+  state.sort = e.target.value;
+  renderCards();
+});
+
+// Nav buttons
+document.querySelectorAll('.nav-btn').forEach(btn=>{
+  btn.onclick = ()=>{
+    if(btn.dataset.view==='compare'){
+      state.compareMode = !state.compareMode;
+      btn.classList.toggle('active', state.compareMode);
+      document.getElementById('card-grid').classList.toggle('compare-mode', state.compareMode);
+      if(!state.compareMode){state.selected=[];updateCompareBar()}
+      renderCards();
+      return;
+    }
+    state.compareMode = false;
+    document.getElementById('card-grid').classList.remove('compare-mode');
+    document.querySelector('.nav-btn[data-view="compare"]').classList.remove('active');
+    switchView(btn.dataset.view);
+  };
+});
+
+// Compare go button
+document.getElementById('compare-go').onclick = showCompare;
+
+// Initial render
+renderLibrary();
+</script>
+</body>
+</html>
